@@ -25,7 +25,7 @@ def read_fasta(name):
     ],
 )
 def test_1srya(window, weighted, expected):
-    result = pyncoils.search(read_fasta("1srya.fa"), window, weighted)
+    result = pyncoils.search(read_fasta("1srya.fasta"), window, weighted)
     assert list(result.segments) == expected
 
 
@@ -44,7 +44,7 @@ def test_result():
 
 
 def test_lower_case():
-    sequence = read_fasta("1srya.fa")
+    sequence = read_fasta("1srya.fasta")
     assert pyncoils.search(sequence.lower()) == pyncoils.search(sequence)
 
 
