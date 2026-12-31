@@ -1,0 +1,17 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux
+    uses: ./.github/workflows/checks.yml
+    with:
+      os: '["ubuntu-latest", "ubuntu-24.04-arm"]'  # x64, arm64

@@ -1,0 +1,77 @@
+name: Checks
+
+# Tests and comparison with ncoils, called by linux-ci.yml and macos-ci.yml
+on:
+  workflow_call:
+    inputs:
+      os:
+        description: Runners to use, as a JSON list
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.os) }}
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install pyncoils
+        run: python -m pip install ".[test]"
+
+      - name: Run the tests
+        run: python -m pytest
+
+  compare:
+    name: Comparison with ncoils (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.os) }}
+    env:
+      NCOILS_URL: https://deb.debian.org/debian/pool/main/c/coils/coils_2002.orig.tar.gz
+      NCOILS_SHA256: b6cf0c9671adfcc6db5c9b40d5f15376dd74624d2161ba511aeb8ce8c164f49b
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install pyncoils
+        run: python -m pip install .
+
+      - name: Build the original ncoils
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 -o coils.tar.gz "$NCOILS_URL"
+          echo "$NCOILS_SHA256  coils.tar.gz" | shasum -a 256 --check
+          tar xzf coils.tar.gz
+          cd coils-2002
+          gcc -std=gnu89 -w -O2 -I. -o ncoils ncoils.c read_matrix.c -lm
+          echo "COILSDIR=$PWD" >> "$GITHUB_ENV"
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Compare
+        shell: bash
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          python benchmark/compare.py benchmark/sequences.fasta.gz | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
