@@ -10,6 +10,27 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "GPL-2.0-or-later"
 license-files = ["LICENSE"]
+authors = [{name = "Matthias Blum", email = "contact@matthiasblum.fr"}]
+keywords = ["bioinformatics", "protein", "coiled coil", "COILS", "ncoils"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C",
+    "Programming Language :: Cython",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+[project.urls]
+Repository = "https://github.com/matthiasblum/pyncoils"
+Issues = "https://github.com/matthiasblum/pyncoils/issues"
 
 [project.optional-dependencies]
 test = ["pytest"]
