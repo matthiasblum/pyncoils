@@ -1,3 +1,4 @@
+import gzip
 from pathlib import Path
 
 import pytest
@@ -70,3 +71,49 @@ def test_invalid_arguments():
         pyncoils.search("MKV", window=20)
     with pytest.raises(ValueError, match="position 4"):
         pyncoils.search("MKV\nLLE")
+
+
+@pytest.mark.parametrize("threads", [1, 4])
+def test_search_many(threads):
+    sequence = read_fasta("C04A11.3.fasta")
+    # Different lengths, including empty, and more than one batch
+    records = [(str(i), sequence[i : 4 * i]) for i in range(300)]
+    results = list(
+        pyncoils.search_many(iter(records), threads, window=28, weighted=True)
+    )
+    assert results == [(h, s, pyncoils.search(s, 28, True)) for h, s in records]
+
+
+def test_search_many_no_records():
+    assert list(pyncoils.search_many([])) == []
+
+
+def test_search_many_is_lazy():
+    def endless():
+        while True:
+            yield "x", "LEKELEK" * 5
+
+    results = pyncoils.search_many(endless(), threads=2)
+    assert next(results)[2].segments == ((1, 35),)
+    results.close()
+
+
+def test_search_many_invalid_sequence():
+    with pytest.raises(ValueError, match="position 4 of sequence 'MKV1"):
+        list(pyncoils.search_many([("a", "MKV"), ("b", "MKV1")], threads=2))
+
+
+@pytest.mark.parametrize("opener", [open, gzip.open])
+def test_read_fasta(tmp_path, opener):
+    path = tmp_path / "sequences"
+    with opener(path, "wt") as file:
+        file.write(">a first one\nMKV\nLLE\n\n>b\n>c\nMK")  # no final newline
+    expected = [("a first one", "MKVLLE"), ("b", ""), ("c", "MK")]
+    assert list(pyncoils.read_fasta(path)) == expected
+
+
+def test_read_fasta_invalid(tmp_path):
+    path = tmp_path / "sequences"
+    path.write_text("MKV\n")
+    with pytest.raises(ValueError, match="not a FASTA"):
+        list(pyncoils.read_fasta(path))
