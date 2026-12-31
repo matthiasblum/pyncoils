@@ -18,3 +18,9 @@ test = ["pytest"]
 package-dir = {"" = "src"}
 packages = ["pyncoils"]
 include-package-data = false
+
+[tool.cibuildwheel]
+archs = ["native"]
+skip = ["cp3??t-*"]  # free-threaded Python
+test-extras = ["test"]
+test-command = "python -m pytest {project}/tests"
