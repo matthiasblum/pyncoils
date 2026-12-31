@@ -1,0 +1,4 @@
+include src/pyncoils/*.h src/pyncoils/*.pyx
+include tests/*.py tests/*.fasta
+exclude src/pyncoils/_ncoils.c
+include benchmark/*.py
