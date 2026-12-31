@@ -1,0 +1,7 @@
+__pycache__/
+*.egg-info/
+*.so
+build/
+dist/
+src/pyncoils/_ncoils.c
+benchmark/uniprot_sprot*
